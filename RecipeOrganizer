@@ -1,0 +1,168 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.*;
+
+public class RecipeOrganizer extends JFrame {
+    private ArrayList<Recipe> recipes = new ArrayList<>();
+    private JTextField titleField, timeField, searchField;
+    private JTextArea ingredientsArea, instructionsArea;
+    private DefaultListModel<String> recipeListModel;
+    private JList<String> recipeJList;
+
+    public RecipeOrganizer() {
+        setTitle("Digital Recipe Organizer");
+        setSize(550, 400);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        // Panels
+        JPanel inputPanel = new JPanel(new GridLayout(5, 2, 5, 5));
+        JPanel buttonPanel = new JPanel();
+        JPanel listPanel = new JPanel(new BorderLayout());
+
+        // Fields
+        titleField = new JTextField();
+        timeField = new JTextField();
+        ingredientsArea = new JTextArea(3, 20);
+        instructionsArea = new JTextArea(3, 20);
+        searchField = new JTextField();
+
+        // List
+        recipeListModel = new DefaultListModel<>();
+        recipeJList = new JList<>(recipeListModel);
+        recipeJList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        // Add to input panel
+        inputPanel.add(new JLabel("Title"));
+        inputPanel.add(titleField);
+        inputPanel.add(new JLabel("Cooking Time"));
+        inputPanel.add(timeField);
+        inputPanel.add(new JLabel("Ingredients"));
+        inputPanel.add(new JScrollPane(ingredientsArea));
+        inputPanel.add(new JLabel("Instructions"));
+        inputPanel.add(new JScrollPane(instructionsArea));
+        inputPanel.add(new JLabel("Search"));
+        inputPanel.add(searchField);
+
+        // Buttons
+        JButton addBtn = new JButton("Add");
+        JButton editBtn = new JButton("Edit");
+        JButton deleteBtn = new JButton("Delete");
+        JButton resetBtn = new JButton("Reset");
+        JButton searchBtn = new JButton("Search");
+
+        buttonPanel.add(addBtn);
+        buttonPanel.add(editBtn);
+        buttonPanel.add(deleteBtn);
+        buttonPanel.add(resetBtn);
+        buttonPanel.add(searchBtn);
+
+        // List Panel
+        listPanel.add(new JLabel("Recipes"), BorderLayout.NORTH);
+        listPanel.add(new JScrollPane(recipeJList), BorderLayout.CENTER);
+
+        // Layout
+        setLayout(new BorderLayout(10, 10));
+        add(inputPanel, BorderLayout.NORTH);
+        add(buttonPanel, BorderLayout.CENTER);
+        add(listPanel, BorderLayout.SOUTH);
+
+        // Events
+        addBtn.addActionListener(e -> addRecipe());
+        editBtn.addActionListener(e -> editRecipe());
+        deleteBtn.addActionListener(e -> deleteRecipe());
+        resetBtn.addActionListener(e -> resetFields());
+        searchBtn.addActionListener(e -> searchRecipe());
+        recipeJList.addListSelectionListener(e -> displaySelectedRecipe());
+
+        setVisible(true);
+    }
+
+    private void addRecipe() {
+        String title = titleField.getText();
+        String time = timeField.getText();
+        String ingredients = ingredientsArea.getText();
+        String instructions = instructionsArea.getText();
+        if (title.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Title is required!");
+            return;
+        }
+        Recipe recipe = new Recipe(title, ingredients, instructions, time);
+        recipes.add(recipe);
+        recipeListModel.addElement(title);
+        resetFields();
+    }
+
+    private void editRecipe() {
+        int index = recipeJList.getSelectedIndex();
+        if (index < 0) {
+            JOptionPane.showMessageDialog(this, "Select a recipe to edit.");
+            return;
+        }
+        String title = titleField.getText();
+        String time = timeField.getText();
+        String ingredients = ingredientsArea.getText();
+        String instructions = instructionsArea.getText();
+        Recipe recipe = new Recipe(title, ingredients, instructions, time);
+        recipes.set(index, recipe);
+        recipeListModel.set(index, title);
+        resetFields();
+    }
+
+    private void deleteRecipe() {
+        int index = recipeJList.getSelectedIndex();
+        if (index < 0) {
+            JOptionPane.showMessageDialog(this, "Select a recipe to delete.");
+            return;
+        }
+        recipes.remove(index);
+        recipeListModel.remove(index);
+        resetFields();
+    }
+
+    private void searchRecipe() {
+        String keyword = searchField.getText().toLowerCase();
+        recipeListModel.clear();
+        for (Recipe r : recipes) {
+            if (r.title.toLowerCase().contains(keyword) || r.ingredients.toLowerCase().contains(keyword)) {
+                recipeListModel.addElement(r.title);
+            }
+        }
+    }
+
+    private void displaySelectedRecipe() {
+        int index = recipeJList.getSelectedIndex();
+        if (index < 0 || index >= recipes.size()) return;
+        Recipe recipe = recipes.get(index);
+        titleField.setText(recipe.title);
+        timeField.setText(recipe.cookingTime);
+        ingredientsArea.setText(recipe.ingredients);
+        instructionsArea.setText(recipe.instructions);
+    }
+
+    private void resetFields() {
+        titleField.setText("");
+        timeField.setText("");
+        ingredientsArea.setText("");
+        instructionsArea.setText("");
+        searchField.setText("");
+        recipeJList.clearSelection();
+    }
+
+    public static void main(String[] args) {
+        new RecipeOrganizer();
+    }
+}
+
+// Recipe class
+class Recipe {
+    String title, ingredients, instructions, cookingTime;
+
+    public Recipe(String title, String ingredients, String instructions, String cookingTime) {
+        this.title = title;
+        this.ingredients = ingredients;
+        this.instructions = instructions;
+        this.cookingTime = cookingTime;
+    }
+}
